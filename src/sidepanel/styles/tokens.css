@@ -1,0 +1,101 @@
+/*
+ * A11Y Lens design tokens.
+ * Every text/surface pair used by the UI is checked against WCAG AA in tokens.test.ts.
+ * Keep each value on its own line as `--name: #hex;` so the test can read it.
+ */
+
+:root {
+  /* type */
+  --font-sans: 'Geist Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+  --text-xl: 18px;
+  --leading: 1.5;
+  --tracking-caps: 0.08em;
+
+  /* space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* shape */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+
+  /* sizing */
+  --control-height: 32px;
+  --control-height-lg: 40px;
+  --focus-width: 2px;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #efede7;
+  --border: #dcd9d0;
+  --border-strong: #7a7f87;
+  --text: #15181c;
+  --text-2: #464d56;
+  --text-3: #5f6670;
+  --accent: #0b7a75;
+  --accent-hover: #09625e;
+  --accent-text: #ffffff;
+  --accent-soft: #ddf1ee;
+  --accent-soft-text: #075450;
+  --link: #0b6c67;
+  --focus: #0b7a75;
+  --critical: #b42318;
+  --serious: #a1460a;
+  --moderate: #7a5c00;
+  --minor: #475467;
+  --success: #12683f;
+  --shadow: 0 1px 2px rgb(21 24 28 / 0.06), 0 4px 16px rgb(21 24 28 / 0.06);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1013;
+  --surface: #15181c;
+  --surface-2: #1c2026;
+  --border: #2a3038;
+  --border-strong: #6b737d;
+  --text: #eceef1;
+  --text-2: #b4bac3;
+  --text-3: #959ca6;
+  --accent: #3dd6c6;
+  --accent-hover: #6ae3d6;
+  --accent-text: #062b28;
+  --accent-soft: #12302d;
+  --accent-soft-text: #8eeadf;
+  --link: #6ae3d6;
+  --focus: #3dd6c6;
+  --critical: #ff8a80;
+  --serious: #ffb86b;
+  --moderate: #f2d16b;
+  --minor: #aeb8c4;
+  --success: #6ee7a8;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
