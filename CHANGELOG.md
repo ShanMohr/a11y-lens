@@ -10,6 +10,18 @@ pre-releases: features and behaviour may change between minor versions.
 
 ### Added
 
+- **Accessibility scanner** powered by axe-core 4.14.1: runs WCAG 2.0–2.2 A/AA rules and best
+  practices on the current page, including open shadow DOM, in your browser (#11).
+- **Scan results**: a summary by severity, issues grouped Critical → Minor with WCAG criteria
+  and levels, plain-language fixes, Understanding WCAG and rule links, and a separate "Needs
+  review" section. Best practices are labelled as such. Completion is announced to screen
+  readers, and focus moves to the results (#14).
+- **On-page highlighting** of affected elements and headings, drawn in an isolated overlay
+  that follows scrolling and respects reduced motion (#15).
+- **Heading outline** showing the page's structure with skipped levels, empty headings and
+  extra H1s marked for review (#13).
+- Results are marked out of date when the page changes after a scan (#14).
+- Findings model with a WCAG 2.2 success criteria reference (#12).
 - Colour library for the contrast checker: parses every CSS colour format Chrome reports
   (including OKLCH, Lab and Display P3), evaluates WCAG AA/AAA for text and non-text, composites
   translucent colours, and suggests the nearest accessible colour while keeping its hue (#16).
