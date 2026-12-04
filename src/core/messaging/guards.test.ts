@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isContentEvent,
   isContentRequest,
+  isHighlightResult,
   isPageInfo,
   isResult,
+  isScanResult,
   isTabContext,
   isTrustedSender,
   isWorkerEvent,
@@ -86,5 +89,76 @@ describe('isTrustedSender', () => {
     expect(isTrustedSender({ id: 'me' }, 'me')).toBe(true);
     expect(isTrustedSender({ id: 'other' }, 'me')).toBe(false);
     expect(isTrustedSender({}, 'me')).toBe(false);
+  });
+});
+
+describe('scan and highlight messages', () => {
+  it('validates highlight requests with limits', () => {
+    const ok = envelope('page/highlight', {
+      tabId: 1,
+      targets: [['#a'], ['x-card', 'h2']],
+      focus: 1,
+    });
+    expect(isWorkerRequest(ok)).toBe(true);
+    expect(isContentRequest(envelope('highlight/show', { targets: [['#a']] }))).toBe(true);
+
+    const bad = [
+      { tabId: 1, targets: [['#a']], focus: 1 }, // focus out of range
+      { tabId: 1, targets: [[]] }, // empty chain
+      { tabId: 1, targets: [['']] }, // empty selector
+      { tabId: 1, targets: [[42]] },
+      { tabId: 1, targets: [['x'.repeat(2001)]] },
+      { tabId: 1, targets: Array.from({ length: 501 }, () => ['p']) },
+      { tabId: 1, targets: [['#a']], script: 'x' },
+    ];
+    for (const payload of bad)
+      expect(isWorkerRequest(envelope('page/highlight', payload))).toBe(false);
+  });
+
+  it('accepts scan requests and page-changed events', () => {
+    expect(isWorkerRequest(envelope('page/scan', { tabId: 2 }))).toBe(true);
+    expect(isContentRequest(envelope('scan/run', {}))).toBe(true);
+    expect(isContentEvent(envelope('page/changed', { url: 'https://a.test/' }))).toBe(true);
+    expect(isContentEvent(envelope('page/changed', { url: 1 }))).toBe(false);
+  });
+
+  const finding = {
+    id: 'violation:image-alt',
+    kind: 'violation',
+    ruleId: 'image-alt',
+    title: 'Images must have alternative text',
+    helpUrl: 'https://dequeuniversity.com/rules/axe/4.14/image-alt',
+    criteria: [],
+    nodes: [{ html: '<img>', summary: 'Fix it', target: [['img']] }],
+  };
+  const result = (overrides: Record<string, unknown> = {}) => ({
+    report: {
+      schemaVersion: 1,
+      url: 'https://a.test/',
+      scannedAt: '2026-12-04T12:00:00.000Z',
+      durationMs: 10,
+      engine: { name: 'axe-core', version: '4.14.1' },
+      summary: {},
+      findings: [{ ...finding, ...overrides }],
+    },
+    outline: { headings: [{ level: 1, text: 'Menu', target: ['h1'] }] },
+  });
+
+  it('validates scan results from the page', () => {
+    expect(isScanResult(result())).toBe(true);
+    expect(isHighlightResult({ found: 2 })).toBe(true);
+    expect(isHighlightResult({ found: -1 })).toBe(false);
+  });
+
+  it('rejects links that are not https, so a page cannot inject javascript: URLs', () => {
+    expect(isScanResult(result({ helpUrl: 'javascript:alert(1)' }))).toBe(false);
+    expect(isScanResult(result({ helpUrl: 'http://example.com' }))).toBe(false);
+  });
+
+  it('rejects malformed findings', () => {
+    expect(isScanResult(result({ kind: 'warning' }))).toBe(false);
+    expect(isScanResult(result({ nodes: [{ html: 1, summary: '', target: [['img']] }] }))).toBe(
+      false,
+    );
   });
 });
