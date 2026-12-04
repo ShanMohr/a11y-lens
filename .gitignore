@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+coverage/
+playwright-report/
+test-results/
+*.zip
+*.crx
+*.pem
+.env
+.env.*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
