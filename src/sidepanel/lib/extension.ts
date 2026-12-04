@@ -1,9 +1,21 @@
-import { isPageInfo, isResult, isTabContext, isWorkerEvent } from '@core/messaging/guards';
+import {
+  isContentEvent,
+  isHighlightResult,
+  isPageInfo,
+  isResult,
+  isScanResult,
+  isTabContext,
+  isWorkerEvent,
+} from '@core/messaging/guards';
 import {
   envelope,
   fail,
+  type ContentEvents,
+  type HighlightRequest,
+  type HighlightResult,
   type PageInfo,
   type Result,
+  type ScanResult,
   type WorkerEvents,
   type WorkerRequests,
   type WorkerRequestType,
@@ -21,6 +33,9 @@ const responseGuards: {
   'context/get': isTabContext,
   'context/refresh': isTabContext,
   'page/connect': isPageInfo,
+  'page/scan': isScanResult,
+  'page/highlight': isHighlightResult,
+  'page/clear-highlights': isHighlightResult,
 };
 
 export async function requestWorker<K extends WorkerRequestType>(
@@ -64,6 +79,33 @@ export const getContext = async (): Promise<Result<TabContext>> =>
 
 export const connectPage = (tabId: number): Promise<Result<PageInfo>> =>
   requestWorker('page/connect', { tabId });
+
+export const scanPage = (tabId: number): Promise<Result<ScanResult>> =>
+  requestWorker('page/scan', { tabId });
+
+export const highlightOnPage = (
+  tabId: number,
+  request: HighlightRequest,
+): Promise<Result<HighlightResult>> => requestWorker('page/highlight', { tabId, ...request });
+
+export const clearPageHighlights = (tabId: number): Promise<Result<HighlightResult>> =>
+  requestWorker('page/clear-highlights', { tabId });
+
+/** Events sent by the content script in a specific tab. */
+export function onContentEvent<K extends keyof ContentEvents>(
+  type: K,
+  tabId: number,
+  listener: (payload: ContentEvents[K]) => void,
+): () => void {
+  const handler = (message: unknown, sender: chrome.runtime.MessageSender) => {
+    if (sender.id !== chrome.runtime.id || sender.tab?.id !== tabId) return;
+    if (isContentEvent(message) && (message.type as string) === type) listener(message.payload);
+  };
+  chrome.runtime.onMessage.addListener(handler);
+  return () => {
+    chrome.runtime.onMessage.removeListener(handler);
+  };
+}
 
 /* ------------------------------------------------------------------ permissions */
 

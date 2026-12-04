@@ -78,6 +78,36 @@ All messages share an envelope:
 - **Results, not exceptions:** handlers return `{ ok: true, data }` or
   `{ ok: false, error: { code, message } }` so the UI can show specific, recoverable errors.
 
+## Scanning
+
+```mermaid
+sequenceDiagram
+    participant P as Side panel
+    participant W as Service worker
+    participant C as Content script
+    P->>W: page/scan { tabId }
+    W->>C: content/ping (inject content script if missing)
+    W->>C: inject vendor/axe.min.js if window.axe is missing
+    W->>C: scan/run
+    C->>C: axe.run(document) + headingOutline(document)
+    C->>C: normalizeAxe() → ScanReport
+    C-->>W: { report, outline }
+    W-->>P: validated ScanResult
+    C--)P: page/changed (later, if the DOM changes)
+```
+
+- **axe-core** is shipped unmodified as `vendor/axe.min.js` and injected only when a scan is
+  requested, into the content script's isolated world, so page scripts can't tamper with it.
+- **Normalisation happens in the page**, so only the compact findings model crosses the
+  message boundary, never live DOM references.
+- **Validation:** the worker and panel check the scan result's structure, including that every
+  link is `https://`, before rendering it, because the content script runs in the page's process.
+- **Highlighting** (`content/overlay/highlighter.ts`) draws outlines in a closed shadow root on
+  a custom element with `pointer-events: none`, positioned with `getBoundingClientRect` and
+  updated on scroll and resize.
+- **Staleness** (`content/watch.ts`) counts DOM mutations after a scan, ignoring the overlay,
+  and sends one `page/changed` event after a quiet period.
+
 ## Content script injection
 
 The content script is built as a single self-contained IIFE (`?script&iife` import in the
@@ -112,6 +142,6 @@ the content script into `dist/`. TypeScript runs in strict mode with
 
 ## Planned additions
 
-- **v0.2:** axe-core scan engine and findings model in `src/core/findings`, highlighter overlay
-  in a closed shadow root, colour vision simulation through SVG `feColorMatrix`.
+- **v0.2 (remaining):** contrast checker interface, colour vision simulation through SVG
+  `feColorMatrix`.
 - **v0.3:** keyboard inspection, visual simulations, report filtering and export.

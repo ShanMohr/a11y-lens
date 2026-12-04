@@ -1,5 +1,5 @@
 import { classifyUrl, siteLabel, type TabContext } from '@core/tabs/tab-context';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Badge, Callout } from '../../components/Controls';
 import { usePageConnection } from '../../hooks/useTabContext';
@@ -8,10 +8,15 @@ import { requestSite } from '../../lib/extension';
 interface PageViewProps {
   context: TabContext;
   onAccessChanged: () => void;
+  /** Rendered once A11Y Lens can inspect the page. */
+  children: ReactNode;
 }
 
-/** Shows what A11Y Lens can do on the current tab and how to grant access. */
-export function PageView({ context, onAccessChanged }: PageViewProps) {
+/**
+ * Gate for every page tool: explains each access state and how to grant access, and shows
+ * the inspected site once access is available.
+ */
+export function PageView({ context, onAccessChanged, children }: PageViewProps) {
   const site = siteLabel(context.origin);
   const pattern = context.url ? classifyUrl(context.url) : null;
   const sitePattern = pattern && pattern.kind !== 'restricted' ? pattern.pattern : null;
@@ -73,18 +78,21 @@ export function PageView({ context, onAccessChanged }: PageViewProps) {
     case 'temporary':
     case 'granted':
       return (
-        <ConnectedPage
-          context={context}
-          site={site}
-          canRemember={context.access === 'temporary' && sitePattern !== null}
-          asking={asking}
-          onRemember={() => void allowSite()}
-        />
+        <div className="al-stack al-stack--lg">
+          <SiteCard
+            context={context}
+            site={site}
+            canRemember={context.access === 'temporary' && sitePattern !== null}
+            asking={asking}
+            onRemember={() => void allowSite()}
+          />
+          {children}
+        </div>
       );
   }
 }
 
-interface ConnectedPageProps {
+interface SiteCardProps {
   context: TabContext;
   site: string;
   canRemember: boolean;
@@ -92,62 +100,49 @@ interface ConnectedPageProps {
   onRemember: () => void;
 }
 
-function ConnectedPage({ context, site, canRemember, asking, onRemember }: ConnectedPageProps) {
+function SiteCard({ context, site, canRemember, asking, onRemember }: SiteCardProps) {
   const { state, retry } = usePageConnection(context);
 
   return (
-    <div className="al-stack">
-      <section className="al-site" aria-labelledby="site-heading">
-        <div className="al-site__row">
-          <p className="eyebrow" id="site-heading">
-            Inspecting
-          </p>
-          {context.access === 'granted' ? (
-            <Badge tone="accent">Always allowed</Badge>
-          ) : (
-            <Badge>This visit only</Badge>
-          )}
-        </div>
-        <p className="al-site__name">{site}</p>
-        {context.title ? <p className="al-site__title">{context.title}</p> : null}
-        <div className="al-site__status" role="status">
-          {state.status === 'connecting' ? <span>Connecting to the page…</span> : null}
-          {state.status === 'connected' ? (
-            <span className="al-site__ok">
-              <span className="al-dot" aria-hidden="true" /> Connected to the page
-            </span>
-          ) : null}
-          {state.status === 'error' ? (
-            <span className="al-site__err">{state.error.message}</span>
-          ) : null}
-        </div>
+    <section className="al-site" aria-labelledby="site-heading">
+      <div className="al-site__row">
+        <p className="eyebrow" id="site-heading">
+          Inspecting
+        </p>
+        {context.access === 'granted' ? (
+          <Badge tone="accent">Always allowed</Badge>
+        ) : (
+          <Badge>This visit only</Badge>
+        )}
+      </div>
+      <p className="al-site__name">{site}</p>
+      {context.title ? <p className="al-site__title">{context.title}</p> : null}
+      <div className="al-site__status" role="status">
+        {state.status === 'connecting' ? <span>Connecting to the page…</span> : null}
+        {state.status === 'connected' ? (
+          <span className="al-site__ok">
+            <span className="al-dot" aria-hidden="true" /> Connected
+          </span>
+        ) : null}
+        {state.status === 'error' ? (
+          <span className="al-site__err">{state.error.message}</span>
+        ) : null}
+      </div>
+      <div className="al-site__actions">
         {state.status === 'error' ? (
           <Button icon="refresh" onClick={retry}>
             Try again
           </Button>
         ) : null}
-      </section>
-
+        {canRemember ? (
+          <Button busy={asking} onClick={onRemember}>
+            Always allow on {site}
+          </Button>
+        ) : null}
+      </div>
       {canRemember ? (
-        <Callout
-          icon="info"
-          title={`Access ends when you leave ${site}`}
-          actions={
-            <Button busy={asking} onClick={onRemember}>
-              Always allow on {site}
-            </Button>
-          }
-        >
-          <p>Allow this site permanently so A11Y Lens keeps working as you navigate.</p>
-        </Callout>
+        <p className="al-muted al-small">Access for this visit ends when you leave {site}.</p>
       ) : null}
-
-      <Callout icon="info" title="Foundation release">
-        <p>
-          v0.1 sets up secure, private access to pages. Accessibility scanning, the contrast checker
-          and colour vision simulation arrive in v0.2.
-        </p>
-      </Callout>
-    </div>
+    </section>
   );
 }

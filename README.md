@@ -38,17 +38,17 @@ Accessibility tools are often either powerful but buried in DevTools, or friendl
 
 ## Features
 
-|     | Feature                                                                                                                          | Status    |
-| --- | -------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 🔐  | **Private, per-site access**: inspect a tab for one visit, allow chosen sites, or opt in to all sites; review and revoke anytime | ✅ `v0.1` |
-| 🎨  | **Design system**: light, dark and system themes; accessible components; tested AA contrast                                      | ✅ `v0.1` |
-| 🔎  | **Accessibility scanner**: axe-core powered WCAG 2.2 A/AA checks grouped by severity, with WCAG references and fixes             | 🛠 `v0.2`  |
-| 📍  | **On-page highlighting**: locate affected elements directly on the page                                                          | 🛠 `v0.2`  |
-| 🌗  | **Contrast checker**: pick elements or pixels, AA/AAA results, accessible colour suggestions, copy HEX/RGB/HSL                   | 🛠 `v0.2`  |
-| 👁   | **Colour vision simulator**: protan, deutan, tritan (-opia and -anomaly) and achromatopsia                                       | 🛠 `v0.2`  |
-| ⌨️  | **Keyboard inspector**: tab-order map, focus indicator and reachability checks                                                   | 📋 `v0.3` |
-| 🔍  | **Visual simulations**: blur, reduced contrast, low vision, 200% text, reduced motion tools                                      | 📋 `v0.3` |
-| 📊  | **Reports**: filter findings, export JSON and CSV                                                                                | 📋 `v0.3` |
+|     | Feature                                                                                                                                 | Status    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 🔐  | **Private, per-site access**: inspect a tab for one visit, allow chosen sites, or opt in to all sites; review and revoke anytime        | ✅ `v0.1` |
+| 🎨  | **Design system**: light, dark and system themes; accessible components; tested AA contrast                                             | ✅ `v0.1` |
+| 🔎  | **Accessibility scanner**: axe-core powered WCAG 2.2 A/AA checks grouped by severity, with WCAG references, fixes and a heading outline | 🛠 `v0.2`  |
+| 📍  | **On-page highlighting**: locate affected elements directly on the page                                                                 | 🛠 `v0.2`  |
+| 🌗  | **Contrast checker**: pick elements or pixels, AA/AAA results, accessible colour suggestions, copy HEX/RGB/HSL                          | 🛠 `v0.2`  |
+| 👁   | **Colour vision simulator**: protan, deutan, tritan (-opia and -anomaly) and achromatopsia                                              | 🛠 `v0.2`  |
+| ⌨️  | **Keyboard inspector**: tab-order map, focus indicator and reachability checks                                                          | 📋 `v0.3` |
+| 🔍  | **Visual simulations**: blur, reduced contrast, low vision, 200% text, reduced motion tools                                             | 📋 `v0.3` |
+| 📊  | **Reports**: filter findings, export JSON and CSV                                                                                       | 📋 `v0.3` |
 
 ✅ released · 🛠 in progress · 📋 planned
 
@@ -94,7 +94,7 @@ Load `dist/` with **Load unpacked** in `chrome://extensions`. Full instructions,
 | `npm test`        | Unit and component tests (Vitest)                            |
 | `npm run package` | Zip `dist/` into `release/`                                  |
 
-**Stack:** TypeScript · React · Vite + CRXJS · Chrome Manifest V3 (Side Panel, Scripting, Permissions APIs) · Vitest + Testing Library · ESLint + Prettier · GitHub Actions. axe-core joins in `v0.2`.
+**Stack:** TypeScript · React · Vite + CRXJS · Chrome Manifest V3 (Side Panel, Scripting, Permissions APIs) · axe-core · Vitest + Testing Library · Playwright · ESLint + Prettier · GitHub Actions.
 
 ## Roadmap
 
@@ -109,6 +109,7 @@ Load `dist/` with **Load unpacked** in `chrome://extensions`. Full instructions,
 ## Known limitations
 
 - Chrome blocks extensions on internal pages, the Chrome Web Store and its built-in PDF viewer.
+- Scans cover the top document and open shadow DOM. Content inside iframes isn't scanned or highlighted yet.
 - Without **Always allow**, access ends when the tab moves to another site; click the icon again to continue.
 - Simulations (from `v0.2`) are approximations and cannot represent any individual's experience of disability.
 - Automated testing finds only some accessibility issues. Manual testing with real assistive technology is still essential.

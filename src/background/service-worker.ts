@@ -1,9 +1,12 @@
 // IIFE build: one self-contained file, no web-accessible resources exposed to pages.
 import contentScript from '@content/index?script&iife';
 import {
+  isContentEvent,
   isContentRequest,
+  isHighlightResult,
   isPageInfo,
   isResult,
+  isScanResult,
   isTrustedSender,
   isWorkerRequest,
 } from '@core/messaging/guards';
@@ -12,6 +15,7 @@ import {
   fail,
   ok,
   type ContentRequestEnvelope,
+  type HighlightRequest,
   type PageInfo,
   type Result,
   type WorkerRequestEnvelope,
@@ -77,6 +81,7 @@ async function sendToContent<T>(
 ): Promise<Result<T>> {
   try {
     const response: unknown = await chrome.tabs.sendMessage(tabId, message, { frameId: 0 });
+    // The content script runs in the page's process, so its replies are validated too.
     if (isResult(response, guard)) return response;
     return fail('invalid-message', 'The page sent an unexpected response.');
   } catch {
@@ -111,6 +116,49 @@ async function connect(tabId: number): Promise<Result<PageInfo>> {
   return sendToContent(tabId, ping, isPageInfo);
 }
 
+/** Path of the unmodified axe-core build copied into the extension (see vite.config.ts). */
+const AXE_FILE = 'vendor/axe.min.js';
+
+/**
+ * axe-core (~550 KB) is injected only when a scan is requested, and only once per page, into
+ * the same isolated world as the content script, so page scripts can't tamper with it.
+ */
+async function ensureAxe(tabId: number): Promise<Result<true>> {
+  try {
+    const [probe] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => typeof (window as { axe?: unknown }).axe === 'object',
+    });
+    if (probe?.result !== true) {
+      await chrome.scripting.executeScript({ target: { tabId }, files: [AXE_FILE] });
+    }
+    return ok(true);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return fail('injection-failed', `The accessibility engine could not load. ${message}`);
+  }
+}
+
+async function scan(tabId: number) {
+  const connected = await connect(tabId);
+  if (!connected.ok) return connected;
+  const axe = await ensureAxe(tabId);
+  if (!axe.ok) return axe;
+  return sendToContent(tabId, envelope('scan/run', {}), isScanResult);
+}
+
+async function highlight(tabId: number, request: HighlightRequest) {
+  const connected = await connect(tabId);
+  if (!connected.ok) return connected;
+  return sendToContent(tabId, envelope('highlight/show', request), isHighlightResult);
+}
+
+async function clearHighlights(tabId: number) {
+  const existing = await sendToContent(tabId, envelope('highlight/clear', {}), isHighlightResult);
+  // If the content script isn't there, there's nothing to clear.
+  return existing.ok ? existing : ok({ found: 0 });
+}
+
 /* ------------------------------------------------------------------ requests */
 
 async function handle(message: WorkerRequestEnvelope): Promise<Result<unknown>> {
@@ -129,13 +177,21 @@ async function handle(message: WorkerRequestEnvelope): Promise<Result<unknown>> 
     }
     case 'page/connect':
       return connect(message.payload.tabId);
+    case 'page/scan':
+      return scan(message.payload.tabId);
+    case 'page/highlight': {
+      const { tabId, ...request } = message.payload;
+      return highlight(tabId, request);
+    }
+    case 'page/clear-highlights':
+      return clearHighlights(message.payload.tabId);
   }
 }
 
 chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
   if (!isTrustedSender(sender, chrome.runtime.id)) return false;
-  // Content requests are addressed to pages, not to the worker.
-  if (isContentRequest(message)) return false;
+  // Content requests are addressed to pages, and content events to the side panel.
+  if (isContentRequest(message) || isContentEvent(message)) return false;
   if (!isWorkerRequest(message)) {
     sendResponse(fail('invalid-message', 'Unrecognised message.'));
     return false;
