@@ -9,6 +9,11 @@ updates:
       dev-tooling:
         dependency-type: development
         update-types: [minor, patch]
+    # Major versions often need code or tooling changes (e.g. TypeScript 7 is not yet
+    # supported by typescript-eslint), so they are upgraded deliberately in their own PRs.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
