@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to A11Y Lens are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
+uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Versions below `1.0.0` are
+pre-releases: features and behaviour may change between minor versions.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-04
+
+Foundation release. A11Y Lens can connect to pages securely and privately; accessibility
+features arrive in 0.2.0.
+
+### Added
+
+- Manifest V3 extension with Chrome Side Panel interface, opened from the toolbar icon or
+  <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> (#4).
+- Per-site access model: one-visit access via `activeTab`, "Always allow" per site, optional
+  all-sites access, and a Settings list to review and revoke sites (#5).
+- Clear explanations for pages Chrome never lets extensions inspect (#4).
+- Typed message protocol with runtime validation and sender checks between side panel,
+  service worker and content script (#6).
+- On-demand content script with two-way connection check and double-injection guard (#6).
+- Design tokens, light/dark/system themes, and accessible Button, Tabs, Switch, Slider, Badge
+  and Callout components; token contrast verified against WCAG AA by tests (#7).
+- A11Y Lens icon and wordmark (#8).
+- CI (lint, formatting, type check, tests with coverage, build) and a tag-triggered release
+  workflow that publishes the extension zip to GitHub Releases (#3, #10).
+- Project documentation, privacy policy, community files, and issue and pull request
+  templates (#9).
+
+### Security
+
+- No required host permissions; site access is optional and requested at runtime.
+- Production builds expose no `web_accessible_resources`, so websites cannot detect the
+  extension.
+- Strict extension-page content security policy (`script-src 'self'`).
+
+[Unreleased]: https://github.com/ShanMohr/a11y-lens/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ShanMohr/a11y-lens/releases/tag/v0.1.0
