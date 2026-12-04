@@ -8,6 +8,12 @@ pre-releases: features and behaviour may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- Colour library for the contrast checker: parses every CSS colour format Chrome reports
+  (including OKLCH, Lab and Display P3), evaluates WCAG AA/AAA for text and non-text, composites
+  translucent colours, and suggests the nearest accessible colour while keeping its hue (#16).
+
 ## [0.1.0] - 2026-12-04
 
 Foundation release. A11Y Lens can connect to pages securely and privately; accessibility
