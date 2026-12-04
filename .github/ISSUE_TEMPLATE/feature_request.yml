@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an idea or improvement for A11Y Lens
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the accessibility testing need or frustration.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: wcag
+    attributes:
+      label: Related WCAG success criteria or guidance
+      placeholder: e.g. 2.4.7 Focus Visible
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Fit with project principles
+      options:
+        - label: Works locally, without sending page data to a server
+        - label: Doesn't require broad new browser permissions (or explains why it must)
