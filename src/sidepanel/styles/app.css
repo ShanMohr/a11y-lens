@@ -1,0 +1,205 @@
+.al-app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100%;
+}
+
+.al-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+.al-header__title {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.al-main {
+  min-width: 0;
+}
+
+.al-stack {
+  display: grid;
+  gap: var(--space-3);
+}
+.al-stack--lg {
+  gap: var(--space-6);
+}
+
+.al-muted {
+  color: var(--text-2);
+}
+.al-mono {
+  font-family: var(--font-mono);
+}
+
+/* ------------------------------------------------------------------ site card */
+.al-site {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.al-site__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.al-site__name {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.al-site__title {
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.al-site__status {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 var(--space-1);
+  color: var(--text-2);
+}
+.al-site__ok {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--success);
+  font-weight: 500;
+}
+.al-site__err {
+  color: var(--critical);
+}
+.al-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: al-pulse 1.8s var(--ease-out) 2;
+}
+@keyframes al-pulse {
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .al-dot {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ settings */
+.al-fieldset {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.al-fieldset legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.al-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.al-segmented__option {
+  position: relative;
+}
+.al-segmented__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.al-segmented__option span {
+  display: grid;
+  place-items: center;
+  min-height: 28px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast);
+}
+/* Inverted chip: the selected state must contrast with the track (WCAG 1.4.11). */
+.al-segmented__option input:checked + span {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+}
+.al-segmented__option input:focus-visible + span {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 1px;
+}
+
+.al-section {
+  display: grid;
+  gap: var(--space-3);
+}
+.al-section__sub {
+  display: grid;
+  gap: var(--space-2);
+}
+.al-section__subhead {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.al-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.al-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.al-list__text {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.al-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.al-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
