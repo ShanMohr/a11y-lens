@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>A11Y Lens</title>
+  <!-- Dashed focus ring around a lens split into light and dark halves: focus + contrast. -->
+  <rect width="128" height="128" rx="28" fill="#0E1013"/>
+  <circle cx="64" cy="64" r="41" fill="none" stroke="#3DD6C6" stroke-width="9" stroke-dasharray="17 9.4" stroke-linecap="round" transform="rotate(-78 64 64)"/>
+  <path d="M64 37a27 27 0 010 54z" fill="#F7F6F2"/>
+  <path d="M64 37a27 27 0 000 54z" fill="#2A3038"/>
+</svg>
