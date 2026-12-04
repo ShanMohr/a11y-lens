@@ -10,7 +10,7 @@ export default mergeConfig(
       setupFiles: ['./tests/setup.ts'],
       coverage: {
         provider: 'v8',
-        include: ['src/core/**', 'src/sidepanel/**'],
+        include: ['src/core/**', 'src/content/**', 'src/sidepanel/**'],
         exclude: ['**/*.test.*', '**/index.ts'],
         reporter: ['text', 'html', 'json-summary'],
       },
