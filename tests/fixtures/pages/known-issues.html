@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  Fixture page with deliberate, documented accessibility issues.
+  Used to generate tests/fixtures/axe/known-issues.json and, later, by end-to-end tests.
+  Each issue is marked with ISSUE: and the rule we expect to catch it.
+  Do not "fix" this page.
+-->
+<html>
+  <!-- ISSUE: html-has-lang (no lang attribute) -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Northwind Coffee — Known issues fixture</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        margin: 2rem;
+        color: #222;
+        background: #fff;
+      }
+      .faint {
+        color: #aaa;
+      } /* ISSUE: color-contrast (2.32:1 on white) */
+      .on-image {
+        background: url('data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==')
+          #333;
+        color: #777;
+      }
+      .tiny {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        padding: 0;
+        margin: 0;
+        border: 1px solid #222;
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Menu</h1>
+    <!-- ISSUE: heading-order (h1 → h4 skips levels) -->
+    <h4>Seasonal drinks</h4>
+
+    <!-- ISSUE: image-alt -->
+    <img
+      src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+      width="40"
+      height="40"
+    />
+
+    <p class="faint">Ask about our oat milk options.</p>
+    <!-- Needs review: text over a background image -->
+    <p class="on-image">Open daily from 7am</p>
+
+    <form>
+      <!-- ISSUE: label (visible text is not associated with the field) -->
+      <span>Email for offers</span>
+      <input type="email" />
+      <!-- ISSUE: button-name -->
+      <button type="submit">
+        <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" /></svg>
+      </button>
+    </form>
+
+    <!-- ISSUE: link-name -->
+    <a href="/cart"
+      ><svg width="16" height="16" aria-hidden="true"><rect width="16" height="16" /></svg
+    ></a>
+
+    <!-- ISSUE: aria-roles (invalid role) -->
+    <div role="sidebarr">Loyalty card</div>
+
+    <!-- ISSUE: aria-required-attr (checkbox without aria-checked) -->
+    <div role="checkbox" tabindex="0">Subscribe</div>
+
+    <!-- ISSUE: listitem (li outside a list container) -->
+    <div>
+      <li>Espresso</li>
+      <li>Latte</li>
+    </div>
+
+    <!-- ISSUE: target-size (WCAG 2.2: 12px targets touching each other) -->
+    <!-- (Targets inside a sentence are exempt in WCAG, so these sit in a toolbar.) -->
+    <div role="toolbar" aria-label="Cup size">
+      <button class="tiny" aria-label="Small"></button
+      ><button class="tiny" aria-label="Medium"></button
+      ><button class="tiny" aria-label="Large"></button>
+    </div>
+
+    <!-- ISSUE: region and landmark-one-main (no landmarks at all) -->
+  </body>
+</html>
