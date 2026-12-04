@@ -15,6 +15,11 @@ const PATHS = {
   cursor: 'M5 3l10 6.5-4.6 1.2L8.2 15z',
   trash: 'M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10',
   plug: 'M7 3v4M13 3v4M5 7h10v3a5 5 0 01-10 0zM10 15v3',
+  chevron: 'M8 5l5 5-5 5',
+  target:
+    'M10 16a6 6 0 100-12 6 6 0 000 12zM10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3',
+  scan: 'M3 7V4.5A1.5 1.5 0 014.5 3H7M13 3h2.5A1.5 1.5 0 0117 4.5V7M17 13v2.5a1.5 1.5 0 01-1.5 1.5H13M7 17H4.5A1.5 1.5 0 013 15.5V13M6 10h8',
+  close: 'M5 5l10 10M15 5L5 15',
 } as const;
 
 export type IconName = keyof typeof PATHS;
