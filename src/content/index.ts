@@ -1,12 +1,15 @@
 import { isContentRequest, isTrustedSender } from '@core/messaging/guards';
 import {
+  envelope,
   fail,
   ok,
-  type ContentRequests,
-  type ContentRequestType,
+  type ContentRequestEnvelope,
   type PageInfo,
   type Result,
 } from '@core/messaging/protocol';
+import { clearHighlights, showHighlights } from './overlay/highlighter';
+import { runScan, ScanError } from './scanner';
+import { watchForChanges } from './watch';
 
 /**
  * Content script injected on demand into the inspected page (isolated world).
@@ -21,7 +24,7 @@ declare global {
   }
 }
 
-const CONTENT_VERSION = '1';
+const CONTENT_VERSION = '2';
 
 function pageInfo(): PageInfo {
   return {
@@ -32,19 +35,33 @@ function pageInfo(): PageInfo {
   };
 }
 
-type Handlers = {
-  [K in ContentRequestType]: (
-    payload: ContentRequests[K]['request'],
-  ) => Result<ContentRequests[K]['response']>;
-};
+async function scan() {
+  try {
+    clearHighlights();
+    const result = await runScan();
+    watchForChanges((url) => {
+      void chrome.runtime.sendMessage(envelope('page/changed', { url })).catch(() => {
+        // The panel may be closed; there is nobody to notify.
+      });
+    });
+    return ok(result);
+  } catch (error) {
+    const message = error instanceof ScanError ? error.message : 'The scan failed unexpectedly.';
+    return fail('scan-failed', message);
+  }
+}
 
-const handlers: Handlers = {
-  'content/ping': () => ok(pageInfo()),
-};
-
-function handle(message: unknown): Result<unknown> {
-  if (!isContentRequest(message)) return fail('invalid-message', 'Unrecognised message.');
-  return handlers[message.type](message.payload);
+async function handle(message: ContentRequestEnvelope): Promise<Result<unknown>> {
+  switch (message.type) {
+    case 'content/ping':
+      return ok(pageInfo());
+    case 'scan/run':
+      return scan();
+    case 'highlight/show':
+      return ok(showHighlights(message.payload));
+    case 'highlight/clear':
+      return ok(clearHighlights());
+  }
 }
 
 // Guard against double injection (e.g. the panel reconnecting after a service worker restart).
@@ -52,7 +69,11 @@ if (window.__a11yLensContent !== CONTENT_VERSION) {
   window.__a11yLensContent = CONTENT_VERSION;
   chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     if (!isTrustedSender(sender, chrome.runtime.id)) return false;
-    sendResponse(handle(message));
-    return false;
+    if (!isContentRequest(message)) {
+      sendResponse(fail('invalid-message', 'Unrecognised message.'));
+      return false;
+    }
+    void handle(message).then(sendResponse);
+    return true; // respond asynchronously
   });
 }
